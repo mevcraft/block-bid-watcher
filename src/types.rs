@@ -3,15 +3,15 @@ use std::{
     hash::{Hash, Hasher},
 };
 
-use ethers::types::{Address, U256};
+use alloy::primitives::{Address, B256, U256};
 use serde::{Deserialize, Deserializer, Serialize};
 
 #[derive(Serialize, Deserialize, Debug, PartialEq, Eq, Clone)]
 pub struct BidTrace {
     #[serde(deserialize_with = "deserialize_u256_from_string")]
     pub slot: U256,
-    pub parent_hash: String,
-    pub block_hash: String,
+    pub parent_hash: B256,
+    pub block_hash: B256,
     pub builder_pubkey: String,
     pub proposer_pubkey: String,
     pub proposer_fee_recipient: Address,
@@ -36,7 +36,7 @@ where
     D: Deserializer<'de>,
 {
     let s = String::deserialize(deserializer)?;
-    U256::from_dec_str(&s).map_err(serde::de::Error::custom)
+    U256::from_str_radix(&s, 10).map_err(serde::de::Error::custom)
 }
 
 impl fmt::Display for BidTrace {

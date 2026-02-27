@@ -5,8 +5,9 @@ This program polls for the latest block values submitted by the builder for each
 ```rust
 use std::error::Error;
 
-use ethers::prelude::*;
+use alloy::providers::{Provider, ProviderBuilder, WsConnect};
 use block_bid_watcher::relay_clients::RelayClients;
+use futures_util::StreamExt;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -26,20 +27,19 @@ async fn main() -> Result<(), Box<dyn Error>> {
     });
 
     // Connect to the WebSocket provider
-    let provider = Provider::<Ws>::connect("wss://go.getblock.io/<your_access_token_here>").await?;
+    let ws = WsConnect::new("wss://go.getblock.io/<your_access_token_here>");
+    let provider = ProviderBuilder::new().connect_ws(ws).await?;
 
     // Subscribe to new blocks
-    let mut block_stream = provider.subscribe_blocks().await?;
+    let mut block_stream = provider.subscribe_blocks().await?.into_stream();
 
     // Process new blocks as they come in
     while let Some(block) = block_stream.next().await {
-        let block_number = block.number.expect("Block number not found in new block");
+        let block_number = block.number;
         println!("New block: {}", block_number);
 
         // Poll for each new block
-        relay_clients
-            .poll_for(block_number + U64::one(), 1, 12)
-            .await
+        relay_clients.poll_for(block_number + 1, 1, 12).await
     }
 
     Ok(())

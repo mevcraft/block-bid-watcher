@@ -1,4 +1,3 @@
-use ethers::types::U64;
 use reqwest::Client;
 
 use crate::types::BidTrace;
@@ -19,7 +18,7 @@ impl RelayClient {
         }
     }
 
-    pub async fn get_builder_bids(&self, block_num: U64) -> Option<Vec<BidTrace>> {
+    pub async fn get_builder_bids(&self, block_num: u64) -> Option<Vec<BidTrace>> {
         let res = match self
             .client
             .get(format!("{}?block_number={}", &self.url, block_num))

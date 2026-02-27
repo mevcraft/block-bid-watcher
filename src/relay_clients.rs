@@ -1,6 +1,5 @@
 use std::{sync::Arc, time::Duration};
 
-use ethers::types::U64;
 use tokio::{select, time};
 
 use crate::{bid_manager::BidManager, relay_client::RelayClient};
@@ -25,7 +24,7 @@ impl RelayClients {
 
     // Polls for builder bids every `poll_interval_secs` second for `poll_for_secs`
     // seconds.
-    pub async fn poll_for(&mut self, block_num: U64, poll_interval_secs: u64, poll_for_secs: u64) {
+    pub async fn poll_for(&mut self, block_num: u64, poll_interval_secs: u64, poll_for_secs: u64) {
         let poll_interval = Duration::from_secs(poll_interval_secs);
         let mut interval_timer = time::interval(poll_interval);
         let start_time = time::Instant::now();
@@ -44,7 +43,6 @@ impl RelayClients {
                     for client in &self.clients {
                         let client = client.clone();
                         let bid_manager = self.bid_manager.clone();
-                        let block_num = block_num;
 
                         let handle = tokio::spawn(async move {
                             if let Some(bid_traces) = client.get_builder_bids(block_num).await {

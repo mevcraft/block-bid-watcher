@@ -12,7 +12,7 @@ use tokio::sync::{
 use crate::types::BidTrace;
 
 // Manages (sort, organize) all bids given by relays
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct BidManager {
     highest_bid: Arc<RwLock<Option<BidTrace>>>,
     all_bids: Arc<RwLock<BinaryHeap<Reverse<BidTrace>>>>,
@@ -23,13 +23,7 @@ pub struct BidManager {
 
 impl BidManager {
     pub fn new() -> Self {
-        Self {
-            highest_bid: Arc::new(RwLock::new(None)),
-            all_bids: Arc::new(RwLock::new(BinaryHeap::new())),
-            unique_bids: Arc::new(RwLock::new(HashSet::new())),
-            top_bid_subscribers: Arc::new(RwLock::new(Vec::new())),
-            new_bid_subscribers: Arc::new(RwLock::new(Vec::new())),
-        }
+        Self::default()
     }
 
     pub(crate) async fn add_bids(&self, new_bids: Vec<BidTrace>) {
